@@ -1,0 +1,7 @@
+name = "OpenCTT"
+version = "0.1.0"
+defaultTargets = ["OpenCTT"]
+
+[[lean_lib]]
+name = "OpenCTT"
+globs = ["OpenCTT", "OpenCTT.*"]

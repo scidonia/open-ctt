@@ -1,0 +1,11 @@
+import OpenCTTBridge.ImperativeCTT
+
+#print axioms OpenCTTBridge.imperativeModel
+#print axioms OpenCTTBridge.same_imperative_def
+#print axioms OpenCTTBridge.same_imperative_iff_procEq
+#print axioms OpenCTTBridge.procEq_iff_exists_common_realises_via_model
+#print axioms OpenCTTBridge.exists_unique_common_realises_of_procEq_via_model
+#print axioms OpenCTTBridge.realises_imperative_empty_iff
+#print axioms OpenCTTBridge.same_empty_iff_wellFormed
+#print axioms OpenCTTBridge.procEq_iff_wellFormed_of_empty_domain_via_model
+#print axioms OpenCTTBridge.exists_common_realises_of_empty_domain_via_model

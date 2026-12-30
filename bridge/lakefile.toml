@@ -1,0 +1,16 @@
+name = "OpenCTTBridge"
+version = "0.1.0"
+defaultTargets = ["OpenCTTBridge"]
+
+[[require]]
+name = "OpenCTT"
+path = ".."
+
+[[require]]
+name = "imperative-ctt"
+git = "https://github.com/scidonia/imperative-ctt"
+rev = "1c8a8999af5b8914c389d64ee2dfa59ddf3f9e1a"
+
+[[lean_lib]]
+name = "OpenCTTBridge"
+globs = ["OpenCTTBridge", "OpenCTTBridge.*"]
