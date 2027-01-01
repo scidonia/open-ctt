@@ -43,6 +43,33 @@ particular operational semantics.
 ```json
 {
   "version": 2,
+  "amendments": [
+    {
+      "revision": 2,
+      "source": "#proposal",
+      "reason": "wiki handoff identifies AGENTS.md layout as stale and unowned",
+      "changes": [
+        {
+          "item": "X1",
+          "field": "ownedPaths",
+          "kind": "scope",
+          "from": [
+            "OpenCTT.lean",
+            "OpenCTT/Tests/Axioms.lean",
+            "README.md",
+            "docs"
+          ],
+          "to": [
+            "OpenCTT.lean",
+            "OpenCTT/Tests/Axioms.lean",
+            "README.md",
+            "docs",
+            "AGENTS.md"
+          ]
+        }
+      ]
+    }
+  ],
   "collector": "dag/research-programme",
   "base": "f2421476147aaf9a26bbdb6a65d8731d85f3348f",
   "merge": "merge",
@@ -73,6 +100,11 @@ particular operational semantics.
       "interface": "INTERACTIVE",
       "commit": "1aefaaf",
       "reason": "I1 landed interactive machine and behaviour API on collector"
+    },
+    {
+      "interface": "CELL",
+      "commit": "2ae6299",
+      "reason": "R1 landed resource protocol and caller-owned cell interface on collector"
     }
   ],
   "items": [
@@ -272,7 +304,8 @@ particular operational semantics.
         "OpenCTT.lean",
         "OpenCTT/Tests/Axioms.lean",
         "README.md",
-        "docs/"
+        "docs",
+        "AGENTS.md"
       ],
       "profile": "Assurance",
       "workflow": "lean-proof",
