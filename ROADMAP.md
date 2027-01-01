@@ -54,16 +54,27 @@ particular operational semantics.
       "id": "INTERACTIVE",
       "name": "deterministic partial machine, coinductive bisimulation and history behaviour API",
       "owner": "I1",
-      "surface": ["OpenCTT/Interactive/"]
+      "surface": [
+        "OpenCTT/Interactive/"
+      ]
     },
     {
       "id": "CELL",
       "name": "caller-owned cell resource boundary and one-request server rule",
       "owner": "R1",
-      "surface": ["OpenCTT/Resources/Server.lean", "OpenCTT/Resources/Cell.lean"]
+      "surface": [
+        "OpenCTT/Resources/Server.lean",
+        "OpenCTT/Resources/Cell.lean"
+      ]
     }
   ],
-  "settlements": [],
+  "settlements": [
+    {
+      "interface": "INTERACTIVE",
+      "commit": "1aefaaf",
+      "reason": "I1 landed interactive machine and behaviour API on collector"
+    }
+  ],
   "items": [
     {
       "id": "I1",
@@ -107,8 +118,12 @@ particular operational semantics.
       "id": "R1",
       "title": "Resource protocol and caller-owned cell rule",
       "outcome": "The Server(I,O,P,Q) protocol and the boundary relation for public state, private queue representations and transferred resources are defined; the caller-owned cell one-request rule proves safe progress, preservation of every permitted frame, return of ownership and closure of the successor relation.",
-      "dependsOn": ["I1"],
-      "consumes": ["INTERACTIVE"],
+      "dependsOn": [
+        "I1"
+      ],
+      "consumes": [
+        "INTERACTIVE"
+      ],
       "ownedPaths": [
         "OpenCTT/Resources/Server.lean",
         "OpenCTT/Resources/Cell.lean",
@@ -127,8 +142,12 @@ particular operational semantics.
       "id": "N1",
       "title": "Resource rejection controls",
       "outcome": "Three resource-server counterexamples reject a server that returns the right replies while corrupting a framed cell, one that silently retains ownership, and one that diverges on a later request; each failure names the exact obligation that breaks.",
-      "dependsOn": ["R1"],
-      "consumes": ["CELL"],
+      "dependsOn": [
+        "R1"
+      ],
+      "consumes": [
+        "CELL"
+      ],
       "ownedPaths": [
         "OpenCTT/Resources/Rejections.lean",
         "OpenCTT/Examples/CellRejections.lean"
@@ -146,8 +165,12 @@ particular operational semantics.
       "id": "C1",
       "title": "Frozen client proof for caller-owned cell reuse",
       "outcome": "A client branches on the first reply, reads and reuses the returned caller-owned cell and issues another request; its public specification and proof are frozen before the third representation is introduced.",
-      "dependsOn": ["R1"],
-      "consumes": ["CELL"],
+      "dependsOn": [
+        "R1"
+      ],
+      "consumes": [
+        "CELL"
+      ],
       "ownedPaths": [
         "OpenCTT/Resources/Client.lean",
         "OpenCTT/Examples/CellClient.lean"
@@ -165,8 +188,12 @@ particular operational semantics.
       "id": "R2",
       "title": "Third representation replacement",
       "outcome": "A third queue representation with one local realisation proof is added after the client proof is frozen; replacement follows from common realisation through OpenCTT.Same without editing the client or proving a new pairwise simulation.",
-      "dependsOn": ["C1"],
-      "consumes": ["CELL"],
+      "dependsOn": [
+        "C1"
+      ],
+      "consumes": [
+        "CELL"
+      ],
       "ownedPaths": [
         "OpenCTT/Resources/Third.lean",
         "OpenCTT/Examples/CellThird.lean"
@@ -184,8 +211,12 @@ particular operational semantics.
       "id": "L1",
       "title": "Restricted open linking and feedback obstruction",
       "outcome": "Composition is proved for a restricted class of feed-forward clients; two locally responsive components whose hidden feedback can loop are exhibited, and a sufficient progress condition for linking is stated before any general linking claim.",
-      "dependsOn": ["R1"],
-      "consumes": ["CELL"],
+      "dependsOn": [
+        "R1"
+      ],
+      "consumes": [
+        "CELL"
+      ],
       "ownedPaths": [
         "OpenCTT/Linking/",
         "OpenCTT/Examples/Linking.lean"
@@ -203,8 +234,13 @@ particular operational semantics.
       "id": "W1",
       "title": "Shared queue concurrency experiment",
       "outcome": "Interference, invariant opening and restoration, and linearisation are modelled for a shared queue; any need for step-indexing and whether it appears in client proofs is documented in the module and validated by executable examples.",
-      "dependsOn": ["R1", "C1"],
-      "consumes": ["CELL"],
+      "dependsOn": [
+        "R1",
+        "C1"
+      ],
+      "consumes": [
+        "CELL"
+      ],
       "ownedPaths": [
         "OpenCTT/Concurrency/",
         "OpenCTT/Examples/Concurrency.lean"
@@ -222,7 +258,16 @@ particular operational semantics.
       "id": "X1",
       "title": "Programme integration and axiom audit",
       "outcome": "All programme modules are imported by the default OpenCTT target, the axiom audit covers every exported theorem, the README and research notes describe the programme deliverables and replay commands, and the whole project builds on a Cloud worker without sorryAx or unlisted axioms.",
-      "dependsOn": ["I1", "F1", "R1", "N1", "C1", "R2", "L1", "W1"],
+      "dependsOn": [
+        "I1",
+        "F1",
+        "R1",
+        "N1",
+        "C1",
+        "R2",
+        "L1",
+        "W1"
+      ],
       "ownedPaths": [
         "OpenCTT.lean",
         "OpenCTT/Tests/Axioms.lean",
