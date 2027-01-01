@@ -45,13 +45,24 @@ def runSteps {I O S : Type} (run : S → I → O × S) (s : S) : List I → S
   | [] => s
   | i :: rest => runSteps run (run s i).2 rest
 
+/-- A finite successful run from `s` on request list `h`, ending at `s'`. -/
+inductive RunTo (M : Machine I O) : M.State → List I → M.State → Prop
+  | nil (s : M.State) : RunTo M s [] s
+  | cons {s : M.State} {i : I} {o : O} {s' : M.State} {rest : List I} {t : M.State}
+      : M.step s i o s' → RunTo M s' rest t → RunTo M s (i :: rest) t
+
+/-- The last reply of a finite run on history `h` followed by request `i`. -/
+def LastReply (M : Machine I O) (s : M.State) (h : List I) (i : I) (o : O) : Prop :=
+  ∃ s_h s', RunTo M s h s_h ∧ M.step s_h i o s'
+
 /-- Every finite history admits a run in a machine defined by a run function. -/
 theorem runTo_machineOfRun_exists {I O S : Type} (run : S → I → O × S) :
     ∀ (s : S) (h : List I), ∃ s', RunTo (machineOfRun run) s h s'
-  | s, [] => ⟨s, RunTo.nil s⟩
+  | s, [] => ⟨s, @RunTo.nil I O (machineOfRun run) s⟩
   | s, i :: rest => by
       rcases runTo_machineOfRun_exists run (run s i).2 rest with ⟨s', hr⟩
-      exact ⟨s', RunTo.cons
+      exact ⟨s', @RunTo.cons I O (machineOfRun run) s i (run s i).1
+        (run s i).2 rest s'
         (show ((run s i).1, (run s i).2) = run s i from rfl) hr⟩
 
 /-- Every finite history and next request has some last reply in a machine
@@ -62,16 +73,6 @@ theorem lastReply_machineOfRun_exists {I O S : Type} (run : S → I → O × S)
   rcases runTo_machineOfRun_exists run s h with ⟨s_h, hr⟩
   refine ⟨(run s_h i).1, s_h, (run s_h i).2, hr, ?_⟩
   exact rfl
-
-/-- A finite successful run from `s` on request list `h`, ending at `s'`. -/
-inductive RunTo (M : Machine I O) : M.State → List I → M.State → Prop
-  | nil (s : M.State) : RunTo M s [] s
-  | cons {s : M.State} {i : I} {o : O} {s' : M.State} {rest : List I} {t : M.State}
-      : M.step s i o s' → RunTo M s' rest t → RunTo M s (i :: rest) t
-
-/-- The last reply of a finite run on history `h` followed by request `i`. -/
-def LastReply (M : Machine I O) (s : M.State) (h : List I) (i : I) (o : O) : Prop :=
-  ∃ s_h s', RunTo M s h s_h ∧ M.step s_h i o s'
 
 /-- Operational reachability of a state from an initial state via finite
 successful transitions. -/

@@ -360,5 +360,112 @@ theorem realisesPER_implies_perBisim_self {M : Machine I O}
   (perBisim_self_iff_perResponsive M RI RO s).mpr
     (realisesPER_implies_perResponsive hσ)
 
+private noncomputable def admittedOut (RI : OpenCTT.PER I) (q : PERQuot RI) :
+    PERAdmitted RI :=
+  Classical.choose (Quotient.exists_rep q)
+
+private theorem admittedOut_spec (RI : OpenCTT.PER I) (q : PERQuot RI) :
+    Quotient.mk (admittedSetoid RI) (admittedOut RI q) = q :=
+  Classical.choose_spec (Quotient.exists_rep q)
+
+private theorem quotientList_map_out (RI : OpenCTT.PER I) :
+    ∀ (hs : List (PERQuot RI)),
+      quotientList RI (hs.map (admittedOut RI)) = hs
+  | [] => rfl
+  | q :: qs => by
+      have hhead : Quotient.mk (admittedSetoid RI) (admittedOut RI q) = q :=
+        admittedOut_spec RI q
+      change Quotient.mk (admittedSetoid RI) (admittedOut RI q) ::
+        quotientList RI (qs.map (admittedOut RI)) = q :: qs
+      rw [hhead, quotientList_map_out RI qs]
+
+private theorem historyRelated_of_quotientList_eq {RI : OpenCTT.PER I} :
+    ∀ {h₁ h₂ : List (PERAdmitted RI)},
+      quotientList RI h₁ = quotientList RI h₂ → HistoryRelated RI h₁ h₂
+  | [], [], _ => HistoryRelated.nil
+  | [], _ :: _, h => by cases h
+  | _ :: _, [], h => by cases h
+  | a :: rest, b :: rest', h => by
+      simp only [quotientList, List.map_cons] at h
+      injection h with hhead htail
+      exact HistoryRelated.cons (Quotient.exact hhead)
+        (historyRelated_of_quotientList_eq htail)
+
+private noncomputable def responsiveBehaviour {M : Machine I O}
+    {RI : OpenCTT.PER I} {RO : OpenCTT.PER O} {s : M.State}
+    (hrespond : PERResponds M RI RO s) :
+    Behaviour (PERQuot RI) (PERQuot RO) :=
+  fun qh qi =>
+    let h : List (PERAdmitted RI) := qh.map (admittedOut RI)
+    let i : PERAdmitted RI := admittedOut RI qi
+    let o : O := Classical.choose (hrespond h i)
+    let ho : OpenCTT.PER.Mem RO o :=
+      Classical.choose (Classical.choose_spec (hrespond h i))
+    perClass RO o ho
+
+private theorem responsiveBehaviour_eq_of_lastReply {M : Machine I O}
+    {RI : OpenCTT.PER I} {RO : OpenCTT.PER O} {s : M.State}
+    (hrespond : PERResponds M RI RO s)
+    (hext : PERExtensional M RI RO s)
+    (h : List (PERAdmitted RI)) (i : PERAdmitted RI)
+    (o : O) (ho : OpenCTT.PER.Mem RO o)
+    (hr : LastReply M s (h.map Subtype.val) i.1 o) :
+    perClass RO o ho =
+      responsiveBehaviour hrespond (quotientList RI h)
+        (Quotient.mk (admittedSetoid RI) i) := by
+  let h' : List (PERAdmitted RI) :=
+    (quotientList RI h).map (admittedOut RI)
+  let i' : PERAdmitted RI :=
+    admittedOut RI (Quotient.mk (admittedSetoid RI) i)
+  let o' : O := Classical.choose (hrespond h' i')
+  have ho' : OpenCTT.PER.Mem RO o' :=
+    Classical.choose (Classical.choose_spec (hrespond h' i'))
+  have hr' : LastReply M s (h'.map Subtype.val) i'.1 o' :=
+    Classical.choose_spec (Classical.choose_spec (hrespond h' i'))
+  have hhist : HistoryRelated RI h h' :=
+    historyRelated_of_quotientList_eq
+      (quotientList_map_out RI (quotientList RI h)).symm
+  have hirel : RI.rel i.1 i'.1 := by
+    have hq : Quotient.mk (admittedSetoid RI) i' =
+        Quotient.mk (admittedSetoid RI) i :=
+      admittedOut_spec RI (Quotient.mk (admittedSetoid RI) i)
+    exact RI.symm (Quotient.exact hq)
+  have hRO : RO.rel o o' :=
+    hext h h' i i' o o' hhist hirel ho ho' hr hr'
+  have hclass : perClass RO o ho = perClass RO o' ho' :=
+    perClass_eq_iff.mpr hRO
+  have hsigma : responsiveBehaviour hrespond (quotientList RI h)
+      (Quotient.mk (admittedSetoid RI) i) = perClass RO o' ho' := by
+    unfold responsiveBehaviour
+    rfl
+  exact hclass.trans hsigma.symm
+
+/-- PER responsiveness is equivalent to the existence of a realised
+quotient-valued behaviour. -/
+theorem perResponsive_iff_exists_realisesPER {M : Machine I O}
+    {RI : OpenCTT.PER I} {RO : OpenCTT.PER O} (s : M.State) :
+    PERResponsive M RI RO s ↔
+      ∃ σ : Behaviour (PERQuot RI) (PERQuot RO),
+        RealisesPER M RI RO s σ := by
+  constructor
+  · rintro ⟨hrespond, hext⟩
+    refine ⟨responsiveBehaviour hrespond, ?_⟩
+    intro h i
+    rcases hrespond h i with ⟨o, ho, hr⟩
+    exact ⟨o, ho, hr,
+      responsiveBehaviour_eq_of_lastReply hrespond hext h i o ho hr⟩
+  · rintro ⟨σ, hσ⟩
+    exact realisesPER_implies_perResponsive hσ
+
+/-- PER self-bisimilarity is equivalent to the existence of a realised
+quotient-valued behaviour. -/
+theorem perBisim_self_iff_exists_realisesPER (M : Machine I O)
+    (RI : OpenCTT.PER I) (RO : OpenCTT.PER O) (s : M.State) :
+    PERBisim M M RI RO s s ↔
+      ∃ σ : Behaviour (PERQuot RI) (PERQuot RO),
+        RealisesPER M RI RO s σ :=
+  (perBisim_self_iff_perResponsive M RI RO s).trans
+    (perResponsive_iff_exists_realisesPER (M := M) (RI := RI) (RO := RO) s)
+
 end Interactive
 end OpenCTT
