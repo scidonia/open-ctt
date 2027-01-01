@@ -30,8 +30,15 @@ theorem bisim_iff_same (M₁ M₂ : Machine I O) (s : M₁.State) (t : M₂.Stat
 /-- A machine state has some realised behaviour exactly when it is responsive
 at every reachable state. -/
 theorem exists_realises_iff_responsive (M : Machine I O) (s : M.State) :
-    (∃ σ : Behaviour I O, Realises M s σ) ↔ Responsive M s :=
-  (bisim_iff_exists_behaviour M M s s).symm.trans (bisim_self_iff_responsive M s)
+    (∃ σ : Behaviour I O, Realises M s σ) ↔ Responsive M s := by
+  constructor
+  · rintro ⟨σ, hσ⟩
+    exact (bisim_self_iff_responsive M s).mp
+      ((bisim_iff_exists_behaviour M M s s).mpr ⟨σ, hσ, hσ⟩)
+  · intro hr
+    rcases (bisim_iff_exists_behaviour M M s s).mp
+      ((bisim_self_iff_responsive M s).mpr hr) with ⟨σ, hσ, _⟩
+    exact ⟨σ, hσ⟩
 
 /-- Certified replacement through `OpenCTT.same_iff_realises`: fixing a
 realised source behaviour reduces `Same` to the candidate realising it. -/
@@ -52,7 +59,7 @@ def machineFamily {Lang : Type} (M : Lang → Machine I O) :
 theorem taggedRel_machineFamily_iff {Lang : Type} (M : Lang → Machine I O)
     (x y : OpenCTT.Tagged (machineFamily M)) :
     OpenCTT.taggedRel (machineFamily M) x y ↔ Bisim (M x.1) (M y.1) x.2 y.2 :=
-  bisim_iff_same (M x.1) (M y.1) x.2 y.2
+  (bisim_iff_same (M x.1) (M y.1) x.2 y.2).symm
 
 /-- Membership of a tagged machine in the tagged PER is responsiveness of its
 initial state. -/

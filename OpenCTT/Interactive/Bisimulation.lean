@@ -117,12 +117,12 @@ theorem bisim_self_iff_responsive (M : Machine I O) (s : M.State) :
     exact ⟨o, x', x', hstep, hstep, ⟨rfl, Reachable.extend hx hstep⟩⟩
 
 /-- With an empty request type, every state is self-bisimilar vacuously. -/
-theorem bisim_self_of_isEmpty (M : Machine I O) [IsEmpty I] (s : M.State) :
+theorem bisim_self_of_isEmpty (M : Machine I O) (hI : I → False) (s : M.State) :
     Bisim M M s s := by
   refine bisim_coind (M₁ := M) (M₂ := M) (R := fun _ _ => True) ?_
     (s := s) (t := s) trivial
   intro x y _ i
-  exact (IsEmpty.false i).elim
+  exact (hI i).elim
 
 end Interactive
 end OpenCTT

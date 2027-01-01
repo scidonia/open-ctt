@@ -13,17 +13,14 @@ namespace Interactive
 variable {I O : Type}
 
 /-- Along a common history, bisimilar states have bisimilar successors. -/
-theorem bisim_runTo_exists (M₁ M₂ : Machine I O) {s : M₁.State} {t : M₂.State}
-    (hb : Bisim M₁ M₂ s t) :
-    ∀ h : List I, ∃ s' t',
-      RunTo M₁ s h s' ∧ RunTo M₂ t h t' ∧ Bisim M₁ M₂ s' t' := by
-  intro h
-  induction h generalizing s t with
-  | nil => exact ⟨s, t, RunTo.nil s, RunTo.nil t, hb⟩
-  | cons i rest ih =>
+theorem bisim_runTo_exists (M₁ M₂ : Machine I O) :
+    ∀ (h : List I) {s : M₁.State} {t : M₂.State}, Bisim M₁ M₂ s t →
+      ∃ s' t', RunTo M₁ s h s' ∧ RunTo M₂ t h t' ∧ Bisim M₁ M₂ s' t'
+  | [], s, t, hb => ⟨s, t, RunTo.nil s, RunTo.nil t, hb⟩
+  | i :: rest, s, t, hb => by
       rcases (bisim_unfold M₁ M₂ s t).mp hb i with
         ⟨o, s', t', hstep₁, hstep₂, hb'⟩
-      rcases ih s' t' hb' with ⟨sf, tf, hr₁, hr₂, hbf⟩
+      rcases bisim_runTo_exists M₁ M₂ rest hb' with ⟨sf, tf, hr₁, hr₂, hbf⟩
       exact ⟨sf, tf, RunTo.cons hstep₁ hr₁, RunTo.cons hstep₂ hr₂, hbf⟩
 
 /-- After any finite history and next request, bisimilar states have a common
@@ -31,7 +28,7 @@ last reply. -/
 theorem bisim_lastReply_exists (M₁ M₂ : Machine I O) {s : M₁.State} {t : M₂.State}
     (hb : Bisim M₁ M₂ s t) (h : List I) (i : I) :
     ∃ o : O, LastReply M₁ s h i o ∧ LastReply M₂ t h i o := by
-  rcases bisim_runTo_exists M₁ M₂ hb h with ⟨s', t', hr₁, hr₂, hb'⟩
+  rcases bisim_runTo_exists M₁ M₂ h hb with ⟨s', t', hr₁, hr₂, hb'⟩
   rcases (bisim_unfold M₁ M₂ s' t').mp hb' i with
     ⟨o, s'', t'', hstep₁, hstep₂, _⟩
   exact ⟨o, ⟨s', s'', hr₁, hstep₁⟩, ⟨t', t'', hr₂, hstep₂⟩⟩

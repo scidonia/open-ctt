@@ -25,6 +25,44 @@ def Total (M : Machine I O) : Prop :=
 
 end Machine
 
+/-- Determinism of a transition relation defined by equality to a run function. -/
+theorem runStepDet {S I O : Type} (run : S → I → O × S) :
+    ∀ {s i o₁ s₁ o₂ s₂},
+      (o₁, s₁) = run s i → (o₂, s₂) = run s i → o₁ = o₂ ∧ s₁ = s₂ := by
+  intro s i o₁ s₁ o₂ s₂ h₁ h₂
+  have h := h₁.trans h₂.symm
+  cases h
+  exact ⟨rfl, rfl⟩
+
+/-- A deterministic total-on-runs machine from a functional transition. -/
+def machineOfRun {I O S : Type} (run : S → I → O × S) : Machine I O where
+  State := S
+  step s i o s' := (o, s') = run s i
+  deterministic := runStepDet run
+
+/-- State after a finite history under a run function. -/
+def runSteps {I O S : Type} (run : S → I → O × S) (s : S) : List I → S
+  | [] => s
+  | i :: rest => runSteps run (run s i).2 rest
+
+/-- Every finite history admits a run in a machine defined by a run function. -/
+theorem runTo_machineOfRun_exists {I O S : Type} (run : S → I → O × S) :
+    ∀ (s : S) (h : List I), ∃ s', RunTo (machineOfRun run) s h s'
+  | s, [] => ⟨s, RunTo.nil s⟩
+  | s, i :: rest => by
+      rcases runTo_machineOfRun_exists run (run s i).2 rest with ⟨s', hr⟩
+      exact ⟨s', RunTo.cons
+        (show ((run s i).1, (run s i).2) = run s i from rfl) hr⟩
+
+/-- Every finite history and next request has some last reply in a machine
+defined by a run function. -/
+theorem lastReply_machineOfRun_exists {I O S : Type} (run : S → I → O × S)
+    (s : S) (h : List I) (i : I) :
+    ∃ o, LastReply (machineOfRun run) s h i o := by
+  rcases runTo_machineOfRun_exists run s h with ⟨s_h, hr⟩
+  refine ⟨(run s_h i).1, s_h, (run s_h i).2, hr, ?_⟩
+  exact rfl
+
 /-- A finite successful run from `s` on request list `h`, ending at `s'`. -/
 inductive RunTo (M : Machine I O) : M.State → List I → M.State → Prop
   | nil (s : M.State) : RunTo M s [] s
