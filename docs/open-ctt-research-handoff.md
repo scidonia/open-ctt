@@ -4,6 +4,8 @@
 
 **Proposed home** — `scidonia/open-ctt` for the generic Lean theory. Continue the C, Zig and LLVM experiment in `scidonia/spec-transport`. This document complements `scidonia-spec-transport-handoff.md`, particularly sections 4, 5 and 7.
 
+**Current record** — Current deliverables, main statements, replay commands and pins are recorded in [programme notes](programme-notes.md) and summarised in the [README](../README.md). The research brief below is kept for its original framing; the section 4 coverage result is updated with the current theorem.
+
 ## 1. What are we trying to find out?
 
 Suppose we have proved a C procedure correct. An LLM writes a Zig procedure with different control flow and a compiler produces two quite different pieces of LLVM. Why should the proofs obtained by going round this diagram agree?
@@ -103,7 +105,7 @@ This separates three questions we can answer independently.
 
 Use a two-element carrier with behaviours `keep` and `clear`. Let C and LLVM implement both and the middle language implement only `keep`. Prove that the endpoint `clear` implementations agree, no middle witness exists, and all completed triangles still commute. Extend the middle language with `clear` and prove factorisation. Distinguish this extension of an existing language from adding a fresh language tag.
 
-**Finite check performed for this handoff.** With two program slots per language and each slot assigned no behaviour, keep or clear, a Python enumeration checked all $9^3=729$ triples of models. In every case the composite relation was included in the direct relation, with equality exactly when the support condition held. The general Lean proof is still to be done.
+**Finite check performed for this handoff.** With two program slots per language and each slot assigned no behaviour, keep or clear, a Python enumeration checked all $9^3=729$ triples of models. In every case the composite relation was included in the direct relation, with equality exactly when the support condition held. The general Lean proof is `OpenCTT.sameComp_eq_iff_supportCoverage` in `OpenCTT/Core/Support.lean`; the surrounding coverage results and current programme record are in [programme notes](programme-notes.md).
 
 ### What can the compiler buy us?
 
